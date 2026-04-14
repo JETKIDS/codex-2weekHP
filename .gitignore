@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+leads.db
+npm-debug.log*
+.vercel
+superpowers
+メグ商品
