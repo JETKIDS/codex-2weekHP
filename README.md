@@ -15,8 +15,6 @@ npm run dev
 GMAIL_USER=your_gmail_address@gmail.com
 GMAIL_APP_PASSWORD=your_16_char_app_password
 NOTIFY_TO=your_receive_address@gmail.com
-LEADS_DB_PATH=./leads.db
-SAVE_LEADS_TO_DB=false
 ```
 
 ### Gmail設定のポイント
@@ -34,7 +32,7 @@ SAVE_LEADS_TO_DB=false
 - 週あたり本数の合計は最大14本
 - 送信時に Gmail へ通知
 - 申込者へ自動返信メールを送信
-- 同時に SQLite (`leads.db`) に保存
+- 個人情報同意チェックを必須化
 
 ## 公開準備（Vercel）
 
@@ -43,19 +41,11 @@ SAVE_LEADS_TO_DB=false
    - `GMAIL_USER`
    - `GMAIL_APP_PASSWORD`
    - `NOTIFY_TO`
-   - `LEADS_DB_PATH`（任意。Vercelでは未指定時 `/tmp/leads.db`）
 3. デプロイ実行
 
 ```bash
 npx vercel --prod --yes
 ```
-
-### DB保存の注意
-
-- 今回の初回公開は `SAVE_LEADS_TO_DB=false` で運用（メール通知のみ）
-- DB保存を有効化する場合は `SAVE_LEADS_TO_DB=true` を設定
-- ローカル開発では `leads.db` に永続保存されます。
-- Vercelの `/tmp` は永続ストレージではないため、申込データの恒久保存には外部DB（例: Neon / Supabase / PostgreSQL）を推奨します。
 
 ## リリース前チェック
 

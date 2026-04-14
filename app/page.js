@@ -9,6 +9,8 @@ const createInitialForm = () => ({
   postalCode: "",
   address: "",
   note: "",
+  consent: false,
+  website: "",
   productSelections: [],
 });
 
@@ -259,7 +261,7 @@ export default function HomePage() {
           </ul>
         </div>
         <div className="heroVisual">
-          <img src="/2week-front.jpg" alt="スローライフキャンペーン チラシ表" />
+          <img src="/2week-hero.jpg" alt="スローライフキャンペーン メインビジュアル" />
         </div>
       </section>
 
@@ -270,12 +272,15 @@ export default function HomePage() {
         </div>
         <div className="voicesGrid">
           <article className="voiceCard voiceCut1">
+            <img src="/2week-voice2(1).png" alt="お客様の声 1" />
             <div className="voiceOverlay">「毎日の習慣にしやすい」</div>
           </article>
           <article className="voiceCard voiceCut2">
+            <img src="/2week-voice2(2).png" alt="お客様の声 2" />
             <div className="voiceOverlay">「続けるきっかけになった」</div>
           </article>
           <article className="voiceCard voiceCut3">
+            <img src="/2week-voice2(3).png" alt="お客様の声 3" />
             <div className="voiceOverlay">「家族にも好評でした」</div>
           </article>
         </div>
@@ -328,8 +333,13 @@ export default function HomePage() {
 
       <section className="formSection" id="apply">
         <h2>無料お試し お申し込みフォーム</h2>
-        <p className="formCaption">希望商品にチェックを入れ、各商品の本数を +/- で調整してください。（合計14本まで）</p>
-        <p className="deliveryNote">※配達エリア外の場合は、お届けできない場合がございます。</p>
+        <p className="formCaption">
+          希望商品にチェックを入れ、<strong>1週間のお届け希望本数</strong>を商品ごとに +/- で調整してください。（<strong>週あたり合計14本まで</strong>）
+        </p>
+        <div className="noticeBox" role="note" aria-label="注意事項">
+          <p className="noticeTitle">注意事項</p>
+          <p className="deliveryNote">配達エリア外の場合は、お届けできない場合がございます。</p>
+        </div>
 
         <div className="selectionSummary">
           <strong>現在の合計本数: {totalWeeklyBottles} / 14本</strong>
@@ -411,9 +421,37 @@ export default function HomePage() {
             <textarea name="note" value={form.note ?? ""} onChange={onChange} rows={4} />
           </label>
 
+          <input
+            type="text"
+            name="website"
+            value={form.website ?? ""}
+            onChange={onChange}
+            className="honeypot"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+
+          <label className="consentRow">
+            <input
+              type="checkbox"
+              name="consent"
+              checked={Boolean(form.consent)}
+              onChange={(e) => setForm((prev) => ({ ...prev, consent: e.target.checked }))}
+              required
+            />
+            <span>
+              <a href="/privacy" target="_blank" rel="noreferrer">個人情報の取り扱い</a>に同意する
+            </span>
+          </label>
+
           <button type="submit" disabled={loading}>{loading ? "送信中..." : "申し込む"}</button>
         </form>
         {message && <p className="message">{message}</p>}
+        <div className="trustBox">
+          <p>ご入力いただいたお客様情報は、本キャンペーン受付およびご連絡の目的以外では使用いたしません。</p>
+          <p>お申し込み後に、しつこい営業や強引な勧誘を行うことはありませんのでご安心ください。</p>
+        </div>
       </section>
 
       <section className="faq">

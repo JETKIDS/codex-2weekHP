@@ -153,33 +153,31 @@ body {
 }
 
 .voiceCard {
-  min-height: 220px;
+  position: relative;
+  min-height: 280px;
   border-radius: 14px;
   overflow: hidden;
-  background-image: linear-gradient(180deg, transparent 30%, rgba(27, 21, 16, 0.62) 100%), url('/2week-back.jpg');
-  background-size: 260% auto;
   border: 1px solid #e2d2b7;
   display: flex;
   align-items: flex-end;
+  background: #f0e6d2;
 }
 
-.voiceCut1 {
-  background-position: 12% 36%;
-}
-
-.voiceCut2 {
-  background-position: 50% 28%;
-}
-
-.voiceCut3 {
-  background-position: 86% 42%;
+.voiceCard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .voiceOverlay {
-  width: 100%;
-  color: #fff;
-  font-weight: 700;
-  padding: 14px;
+  display: none;
+}
+
+.voiceCut1,
+.voiceCut2 {
+  background: #efe5d0;
 }
 
 .steps {
@@ -287,12 +285,34 @@ body {
 .formCaption {
   margin: 8px 0 16px;
   color: #6f5f43;
+  line-height: 1.8;
+}
+
+.formCaption strong {
+  color: #3e2f1a;
+}
+
+.noticeBox {
+  margin: -6px 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #f1b0b7;
+  background: #fff1f3;
+}
+
+.noticeTitle {
+  margin: 0 0 4px;
+  color: #b00020;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .deliveryNote {
-  margin: -6px 0 14px;
-  font-size: 13px;
-  color: #7a6444;
+  margin: 0;
+  font-size: 14px;
+  color: #b00020;
+  font-weight: 700;
 }
 
 .selectionSummary {
@@ -404,6 +424,33 @@ body {
   border-color: #ef8d3d;
 }
 
+.honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+}
+
+.consentRow {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #4b3b24;
+}
+
+.consentRow input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+.consentRow a {
+  color: #1a5ed0;
+  font-weight: 700;
+}
+
 .form button {
   margin-top: 6px;
   border: none;
@@ -428,6 +475,25 @@ body {
 .message {
   margin-top: 12px;
   font-weight: 700;
+}
+
+.trustBox {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #d6e6d8;
+  background: #f5fbf6;
+}
+
+.trustBox p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #355239;
+}
+
+.trustBox p + p {
+  margin-top: 6px;
 }
 
 .faq {

@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { z } from "zod";
-import { saveLead } from "../../../lib/db";
 
 export const runtime = "nodejs";
-const SAVE_LEADS_TO_DB = process.env.SAVE_LEADS_TO_DB === "true";
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 5;
+const requestStore = new Map();
 
 const schema = z.object({
   name: z.string().min(1, "お名前を入力してください。"),
@@ -25,7 +26,37 @@ const schema = z.object({
   postalCode: z.string().min(3, "郵便番号を入力してください。"),
   address: z.string().min(5, "住所を入力してください。"),
   note: z.string().optional().default(""),
+  consent: z.literal(true, {
+    errorMap: () => ({ message: "個人情報の取り扱いへの同意が必要です。" }),
+  }),
+  website: z.string().optional().default(""),
 });
+
+function getClientIp(request) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() || "unknown";
+  }
+  return request.headers.get("x-real-ip") || "unknown";
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const entry = requestStore.get(ip);
+
+  if (!entry || now - entry.windowStart >= WINDOW_MS) {
+    requestStore.set(ip, { count: 1, windowStart: now });
+    return true;
+  }
+
+  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
+    return false;
+  }
+
+  entry.count += 1;
+  requestStore.set(ip, entry);
+  return true;
+}
 
 function buildTransporter() {
   const user = process.env.GMAIL_USER;
@@ -43,6 +74,14 @@ function buildTransporter() {
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    if (!checkRateLimit(ip)) {
+      return NextResponse.json(
+        { error: "送信回数が上限に達しました。時間をおいて再度お試しください。" },
+        { status: 429 }
+      );
+    }
+
     const json = await request.json();
     const parsed = schema.safeParse(json);
 
@@ -54,6 +93,12 @@ export async function POST(request) {
     }
 
     const data = parsed.data;
+
+    // Honeypot: bot will often fill hidden fields.
+    if (data.website) {
+      return NextResponse.json({ ok: true });
+    }
+
     const totalWeeklyBottles = data.productSelections.reduce((sum, item) => sum + item.quantity, 0);
     if (totalWeeklyBottles > 14) {
       return NextResponse.json({ error: "週あたり本数の合計は14本までです。" }, { status: 400 });
@@ -105,11 +150,6 @@ ${selectedProductsText}
 ※このメールは送信専用です。ご返信いただいても確認できない場合があります。
       `.trim(),
     });
-
-    // Optional persistence: disabled by default for this campaign launch.
-    if (SAVE_LEADS_TO_DB) {
-      saveLead(data);
-    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
