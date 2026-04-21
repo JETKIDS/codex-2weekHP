@@ -94,7 +94,6 @@ export async function POST(request) {
 
     const data = parsed.data;
 
-    // Honeypot: bot will often fill hidden fields.
     if (data.website) {
       return NextResponse.json({ ok: true });
     }
