@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const requestStore = new Map();
+const ADMIN_NOTIFY_EMAIL = "niconicomilk.kameyama@gmail.com";
 
 const schema = z.object({
   name: z.string().min(1, "お名前を入力してください。"),
@@ -108,11 +109,11 @@ export async function POST(request) {
       .join("\n");
 
     const transporter = buildTransporter();
-    const to = process.env.NOTIFY_TO || process.env.GMAIL_USER;
+    const notifyRecipients = [ADMIN_NOTIFY_EMAIL];
 
-    await transporter.sendMail({
+    const notifyResult = await transporter.sendMail({
       from: process.env.GMAIL_USER,
-      to,
+      to: notifyRecipients,
       subject: "【スローライフキャンペーン】新規申し込み",
       text: `
 新しい申し込みがありました。
@@ -129,7 +130,14 @@ ${selectedProductsText}
       `.trim(),
     });
 
-    await transporter.sendMail({
+    console.info("lead-notify-mail", {
+      messageId: notifyResult.messageId,
+      accepted: notifyResult.accepted,
+      rejected: notifyResult.rejected,
+      to: notifyRecipients,
+    });
+
+    const autoReplyResult = await transporter.sendMail({
       from: process.env.GMAIL_USER,
       to: data.email,
       subject: "【雪印メグミルク】スローライフキャンペーンお申し込みありがとうございます",
@@ -148,6 +156,13 @@ ${selectedProductsText}
 
 ※このメールは送信専用です。ご返信いただいても確認できない場合があります。
       `.trim(),
+    });
+
+    console.info("lead-auto-reply-mail", {
+      messageId: autoReplyResult.messageId,
+      accepted: autoReplyResult.accepted,
+      rejected: autoReplyResult.rejected,
+      to: data.email,
     });
 
     return NextResponse.json({ ok: true });
