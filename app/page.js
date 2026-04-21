@@ -268,7 +268,7 @@ export default function HomePage() {
       <section className="voicesSection">
         <div className="sectionHead">
           <h2>お客様の声</h2>
-          <p>チラシ「お客様の声」面をもとに、読みやすくピックアップして掲載しています。</p>
+          <p>ご利用者さまから寄せられたお声を一部ご紹介しています。</p>
         </div>
         <div className="voicesGrid">
           <article className="voiceCard voiceCut1">
@@ -310,7 +310,7 @@ export default function HomePage() {
       <section className="products" id="products">
         <div className="sectionHead">
           <h2>対象商品一覧</h2>
-          <p>機能性商品を上段に配置しています。</p>
+          <p>気になる商品を一覧でご確認いただけます。</p>
           <p>※機能性に関する表示は、各商品の届出表示・商品情報に基づき記載しています。</p>
         </div>
         <div className="productGrid">
